@@ -21,19 +21,19 @@ for kk, d in sel.items():
     uniq = [len(set(v)) for v in d.values()]
     cnt = Counter(c for v in d.values() for c in set(v))
     rows.append((kk, uniq, cnt.most_common(5)))
-    print(kk, "unique per fold", uniq, "mean", np.mean(uniq), "| folds containing:", cnt.most_common(6))
+    print(kk, "unique per fold", uniq, "mean", np.mean(uniq), "| folds containing:", cnt.most_common(8))
 json.dump({"sel_unique": {r[0]: r[1] for r in rows}}, open("sel.json","w"))
 # Figure 2
 plt.rcParams.update({"font.family":"DejaVu Sans","font.size":10})
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-L = ["learned_k2_kl","learned_k4_kl","learned_k6_kl","learned_k8_kl","learned_k10_kl","full18_kl"]
-Fx = ["frontal2_kl","frontotemporal4_kl","temporal8_kl","parasagittal8_kl"]
+L = ["learned_k2_kl","learned_k4_kl","learned_k6_kl","learned_k8_kl","learned_k10_kl"]
+Fx = ["frontal2_kl","frontotemporal4_kl","temporal8_kl","parasagittal8_kl","full18_kl"]
 names = {"frontal2_kl":"Frontal","frontotemporal4_kl":"Fronto-temporal","temporal8_kl":"Temporal chains","parasagittal8_kl":"Parasagittal","full18_kl":"Full"}
 for a, d, lab in [(ax[0], auc, "Macro-AUROC"), (ax[1], kl, "KL divergence (lower is better)")]:
-    xu = {"learned_k2_kl":1.6,"learned_k4_kl":2.2,"learned_k6_kl":3.2,"learned_k8_kl":5.2,"learned_k10_kl":6.8,"full18_kl":18}
+    xu = {"learned_k2_kl":1.6,"learned_k4_kl":2.2,"learned_k6_kl":3.2,"learned_k8_kl":5.2,"learned_k10_kl":6.8}
     a.errorbar([xu[n] for n in L], [d[n][0] for n in L], yerr=[d[n][1] for n in L], fmt="o-", color="#2a6fb0", capsize=3, label="Learned subset (plotted at mean distinct channels)")
-    a.errorbar([k[n]+0.25 for n in Fx], [d[n][0] for n in Fx], yerr=[d[n][1] for n in Fx], fmt="s", color="#d1603d", capsize=3, label="Fixed clinical montage")
-    for n in Fx: a.annotate(names[n], (k[n]+0.25, d[n][0]), textcoords="offset points", xytext=(6, -3 if lab.startswith("KL") else 3), fontsize=8, color="#d1603d")
+    a.errorbar([k[n]+0.25 for n in Fx], [d[n][0] for n in Fx], yerr=[d[n][1] for n in Fx], fmt="s", color="#d1603d", capsize=3, label="Fixed montage (full montage: 18 channels)")
+    for n in Fx: a.annotate(names[n], (k[n]+0.25, d[n][0]), textcoords="offset points", xytext=(-8, -3) if n == "full18_kl" else (6, -3 if lab.startswith("KL") else 3), ha="right" if n == "full18_kl" else "left", fontsize=8, color="#d1603d")
     a.set_xlabel("Distinct bipolar channels used"); a.set_ylabel(lab); a.set_xticks([2,4,6,8,10,18]); a.grid(alpha=.3)
 ax[0].legend(fontsize=8, loc="lower right")
 fig.tight_layout(); fig.savefig("fig2_channels_curve.png", dpi=300)

@@ -32,7 +32,8 @@ same as in the original script unless a run states otherwise.
   convolutional stem, no channel embedding, no temporal position embedding.
 - Repeated training seeds with the patient folds held fixed.
 - Channel attribution on the trained full-montage model: zeroing of anatomical channel groups
-  and per-channel permutation, reported as the change in per-class AUROC.
+  and per-channel permutation, reported as the drop in
+  predicted probability of the expert-majority class, averaged per class.
 - Pre-processing statistics (fraction of missing and clipped samples, overall and by class) and
   the two sensitivity runs listed under `R3`.
 
@@ -48,3 +49,19 @@ Each line begins with a tag followed by a JSON object.
 | `REVPREP` | Pre-processing statistics |
 | `REVFIRST` | Agreement between the middle-window and first-window sampling rules |
 | `REVDONE` | End of the block with total running time |
+
+## Post hoc analyses of the second revision
+
+`posthoc_analysis.py` computes the analyses added in the second revision from the saved out-of-fold
+predictions, without retraining: ties, training loss by number of votes, montage differences, decision
+rules, expected and observed coverage per patient, 200 repeated calibration/test divisions, split-half
+persistence, the error model, plausible sets, coverage of a random expert, calibration measures, the
+temporal-minus-full differences at fixed specificity, the LRDA errors, the agreement of a single expert
+with the others, and the five-class, per-class and agreement-stratum results first reported in revision 1.
+Run `python posthoc_analysis.py RESULTS_DIR`, where `RESULTS_DIR` holds `meta_used.csv` and the
+`oof_*.npz` files of the original run (about 90 seconds on two CPU cores).
+
+`python make_revision_figures.py RESULTS_DIR` draws the three figures added in the second revision (allocation of
+patients, reliability, and observed against expected coverage). It runs `posthoc_analysis.py` from the same folder.
+`make_paper_figures.py` now draws the full 18-channel montage in Figure 2 as a fixed montage; it was previously joined
+to the learned subsets.
