@@ -61,7 +61,39 @@ with the others, and the five-class, per-class and agreement-stratum results fir
 Run `python posthoc_analysis.py RESULTS_DIR`, where `RESULTS_DIR` holds `meta_used.csv` and the
 `oof_*.npz` files of the original run (about 90 seconds on two CPU cores).
 
-`python make_revision_figures.py RESULTS_DIR` draws the three figures added in the second revision (allocation of
+`python make_revision_figures.py RESULTS_DIR` draws Figures 1, 3 and 5 (allocation of
 patients, reliability, and observed against expected coverage). It runs `posthoc_analysis.py` from the same folder.
 `make_paper_figures.py` now draws the full 18-channel montage in Figure 2 as a fixed montage; it was previously joined
 to the learned subsets.
+
+## New experiments of the second revision
+
+`hms_revision2_experiments.py` is the first-revision script with its own experiment list switched off (`REV_MODE = "NONE"`),
+followed by the new models. Folds, calibration and test halves, loss, augmentation, schedule and evaluation are unchanged.
+Run it on Kaggle with a GPU, Internet on, and the competition data and the output of the original run attached.
+
+| `R2_MODE` | Experiments | GPU time (T4) |
+|---|---|---|
+| `R4` | 17 random montages: six sets of 8 channels, five sets of 10 electrodes, six sets of 4 channels, drawn with fixed seeds before training | 6.5 h |
+| `R5` | ImageNet-pretrained EfficientNet-B0 on spectrograms with one tile per channel (full montage with KL and CE loss, temporal and parasagittal chains); linear probe of the frozen CBraMod encoder | 6 h |
+
+The script also prints a probe on the CBraMod tokens of the temporal channels (`cbramod_probe_temporal8`). The encoder had
+seen all 18 channels, so this is not a reduced-montage result and the paper does not report it.
+
+`hms_revision2_pooled.py` averages the loss and montage comparisons over the three training seeds and compares the fixed
+montages and the trained selectors with the mean of the random sets (5,000 bootstrap resamples of patients). It needs the
+outputs of the original run, of `R1` and `R2`, and of `R4`, and no GPU. Kaggle attaches only the newest version of a
+notebook to a saved run, so the seed comparison inside `R4` (`R2SEEDS`) is skipped there; this script replaces it.
+
+`hms_late_submission.py` scores one trained model on the hidden test set. Set `MODEL_NAME`, attach the competition data and
+the output of the original run, switch the Internet off and submit the notebook to the competition. It averages the
+calibrated probabilities of the five fold models. Five models were submitted, once each; the scores are in the README.
+
+`python make_random_montage_figure.py` draws Figure 6 from the values printed by `hms_revision2_pooled.py`.
+
+| Tag | Content |
+|---|---|
+| `R2MONTAGE` | Channels and electrodes of a random montage |
+| `R2STRATA` | KL and macro-AUROC by minimum number of votes |
+| `R2SEEDS`, `R6CON` | Contrasts averaged over seeds or over random sets |
+| `R6MODEL`, `R6SET` | Pooled metrics of one model, and of a group of random sets |

@@ -6,3 +6,6 @@ torch>=2.1
 pyarrow
 joblib
 matplotlib
+torchvision
+huggingface_hub
+kagglehub
